@@ -97,3 +97,46 @@ export async function deleteEncounter(
 
   revalidateScope(campaignId, scope);
 }
+
+// ---------------------------------------------------------------------------
+// mostri dell'incontro (dal bestiario)
+// ---------------------------------------------------------------------------
+
+/** Imposta quanti esemplari di un mostro ci sono nell'incontro (0 = toglie). */
+export async function setEncounterMonster(
+  campaignId: string,
+  encounterId: string,
+  scope: EncounterScope,
+  monsterId: string,
+  quantity: number,
+) {
+  const qty = Math.floor(Number(quantity));
+  if (!Number.isFinite(qty) || qty < 0 || qty > 99) throw new Error("Quantità non valida.");
+  const supabase = await createClient();
+
+  const [{ data: encounter }, { data: monster }] = await Promise.all([
+    supabase.from("encounters").select("id").eq("id", encounterId).eq("campaign_id", campaignId).maybeSingle<{ id: string }>(),
+    supabase.from("monsters").select("id").eq("id", monsterId).eq("campaign_id", campaignId).maybeSingle<{ id: string }>(),
+  ]);
+  if (!encounter || !monster) throw new Error("Incontro o mostro non trovato.");
+
+  const { data: existing } = await supabase
+    .from("encounter_monsters")
+    .select("id")
+    .eq("encounter_id", encounterId)
+    .eq("monster_id", monsterId)
+    .maybeSingle<{ id: string }>();
+
+  const { error } =
+    qty === 0
+      ? existing
+        ? await supabase.from("encounter_monsters").delete().eq("id", existing.id)
+        : { error: null }
+      : existing
+        ? await supabase.from("encounter_monsters").update({ quantity: qty }).eq("id", existing.id)
+        : await supabase
+            .from("encounter_monsters")
+            .insert({ campaign_id: campaignId, encounter_id: encounterId, monster_id: monsterId, quantity: qty });
+  if (error) throw new Error(error.message);
+  revalidateScope(campaignId, scope);
+}

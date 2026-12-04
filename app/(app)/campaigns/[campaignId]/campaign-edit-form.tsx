@@ -1,5 +1,5 @@
 import { updateCampaign, deleteCampaign } from "../actions";
-import { Field, Input } from "@/components/ui/field";
+import { Field, Input, Select } from "@/components/ui/field";
 import { RichTextField } from "@/components/rich-text/rich-text-field";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { ConfirmSubmitButton } from "@/components/ui/confirm-submit-button";
@@ -35,6 +35,26 @@ export function CampaignEditForm({
               name="level_or_period"
               defaultValue={campaign.level_or_period ?? ""}
             />
+          </Field>
+          <Field
+            label="Mappe: valore di una casella"
+            htmlFor="grid_distance"
+            hint="Usato per misurare le distanze sulle mappe. D&D: 1,5 m oppure 5 ft."
+          >
+            <div className="flex gap-2">
+              <Input
+                id="grid_distance"
+                name="grid_distance"
+                inputMode="decimal"
+                defaultValue={String(campaign.grid_distance).replace(".", ",")}
+                pattern="[0-9]+([.,][0-9]+)?"
+                required
+              />
+              <Select name="grid_units" defaultValue={campaign.grid_units} aria-label="Unità" className="w-32">
+                <option value="m">metri</option>
+                <option value="ft">piedi</option>
+              </Select>
+            </div>
           </Field>
         </div>
         <RichTextField

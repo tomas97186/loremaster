@@ -76,6 +76,9 @@ export function buildExtensions({
     StarterKit.configure({
       code: false,
       codeBlock: false,
+      // Lo StarterKit di Tiptap 3 include già Link: lo disattiviamo qui per
+      // configurarlo sotto (altrimenti l'estensione risulta registrata due volte).
+      link: false,
     }),
     Link.configure({
       openOnClick: !editable,

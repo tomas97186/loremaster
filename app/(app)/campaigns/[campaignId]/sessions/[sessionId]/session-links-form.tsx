@@ -112,13 +112,11 @@ export function SessionLinksForm({
       action={async (formData) => {
         await syncSessionLinks(campaignId, sessionId, formData);
       }}
+      bare
       description={
-        "Seleziona cosa entra in gioco in questa sessione: comparirà nella Live Mode come " +
-        "riferimento rapido. NPC, quest e oggetti sono raggruppati per luogo, con i luoghi figli " +
-        "annidati sotto il genitore — apri un luogo e poi il tipo che ti interessa (NPC, Quest, " +
-        "Oggetti) per trovare tutto ciò che ci si trova. Passa il mouse su un nome per vederne la " +
-        "descrizione. Selezionando una quest, i suoi elementi collegati (NPC, personaggi, fazioni, " +
-        "oggetti e luogo) vengono aggiunti automaticamente."
+        "Scegli cosa entra in gioco: lo ritroverai al tavolo come riferimento rapido. NPC, quest " +
+        "e oggetti sono raggruppati per luogo. Selezionando una quest vengono aggiunti anche i " +
+        "suoi elementi collegati. Le modifiche si salvano da sole."
       }
       locationFolders={genericFolders}
       unassignedGroups={unassignedGroups}

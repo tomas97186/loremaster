@@ -10,12 +10,19 @@ export function ImageInput({
   id,
   name,
   defaultValue,
+  onValueChange,
 }: {
   id: string;
   name: string;
   defaultValue?: string | null;
+  /** Avvisa a ogni cambio (per i moduli con salvataggio automatico). */
+  onValueChange?: (value: string) => void;
 }) {
-  const [value, setValue] = useState(defaultValue ?? "");
+  const [value, setValueState] = useState(defaultValue ?? "");
+  const setValue = (v: string) => {
+    setValueState(v);
+    onValueChange?.(v);
+  };
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);

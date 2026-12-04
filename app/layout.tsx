@@ -1,23 +1,29 @@
-import type { Metadata } from "next";
-import { Fraunces, Source_Sans_3, IBM_Plex_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Cinzel, Fraunces, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-const fraunces = Fraunces({
+// Titoli: serif morbido e moderno (era già il font originale dell'app).
+const display = Fraunces({
   variable: "--font-fraunces",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  axes: ["opsz", "SOFT"],
 });
 
-const sourceSans = Source_Sans_3({
-  variable: "--font-source-sans",
+// Etichette incise in maiuscoletto, nello stile dei manuali fantasy.
+const rune = Cinzel({
+  variable: "--font-cinzel",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["600", "700"],
 });
 
-const plexMono = IBM_Plex_Mono({
-  variable: "--font-plex-mono",
+const sans = Geist({
+  variable: "--font-geist",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+});
+
+const mono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
@@ -25,13 +31,30 @@ export const metadata: Metadata = {
   description: "Campaign manager e assistente AI per il Dungeon Master.",
 };
 
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f4ede0" },
+    { media: "(prefers-color-scheme: dark)", color: "#110d0a" },
+  ],
+};
+
+/**
+ * Applica tema e stato della sidebar salvati prima del primo paint,
+ * per evitare il "flash" di tema sbagliato al caricamento.
+ */
+const bootScript = `(function(){try{var d=document.documentElement;var t=localStorage.getItem("lm-theme");if(t==="light"||t==="dark")d.dataset.theme=t;if(localStorage.getItem("lm-sidebar")==="collapsed")d.dataset.sidebar="collapsed";}catch(e){}})();`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="it"
-      className={`${fraunces.variable} ${sourceSans.variable} ${plexMono.variable} h-full antialiased`}
+      suppressHydrationWarning
+      className={`${display.variable} ${rune.variable} ${sans.variable} ${mono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-bg text-text">{children}</body>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
+      </head>
+      <body className="flex min-h-full flex-col bg-bg text-text">{children}</body>
     </html>
   );
 }

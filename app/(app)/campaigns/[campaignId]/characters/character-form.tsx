@@ -27,17 +27,20 @@ export function CharacterForm({
           <Input id="player_name" name="player_name" defaultValue={character?.player_name ?? ""} />
         </Field>
       </div>
-      <div className="grid gap-x-4 sm:grid-cols-3">
-        <Field label="Razza" htmlFor="race">
-          <Input id="race" name="race" defaultValue={character?.race ?? ""} />
-        </Field>
-        <Field label="Classe" htmlFor="class">
-          <Input id="class" name="class" defaultValue={character?.class ?? ""} />
-        </Field>
-        <Field label="Livello" htmlFor="level">
-          <Input id="level" name="level" type="number" min={1} defaultValue={character?.level ?? ""} />
-        </Field>
-      </div>
+      {/* Specie, classe e livello: solo alla creazione, poi si gestiscono dalla scheda. */}
+      {character ? null : (
+        <div className="grid gap-x-4 sm:grid-cols-3">
+          <Field label="Specie" htmlFor="race">
+            <Input id="race" name="race" />
+          </Field>
+          <Field label="Classe" htmlFor="class" hint="Es. Mago, Guerriero, Chierico…">
+            <Input id="class" name="class" />
+          </Field>
+          <Field label="Livello" htmlFor="level">
+            <Input id="level" name="level" type="number" min={1} max={20} />
+          </Field>
+        </div>
+      )}
       <RichTextField
         label="Descrizione"
         id="description"

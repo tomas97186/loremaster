@@ -6,9 +6,11 @@ const SESSION_COOKIE = "lm_session";
 // layout (app) e nella pagina di login, che leggono il database.
 export function proxy(request: NextRequest) {
   const hasSession = request.cookies.has(SESSION_COOKIE);
-  const isAuthRoute = request.nextUrl.pathname.startsWith("/login");
+  const { pathname } = request.nextUrl;
+  // /join: i giocatori aprono il link d'invito prima di avere un account.
+  const isPublic = pathname.startsWith("/login") || pathname.startsWith("/join/");
 
-  if (!hasSession && !isAuthRoute) {
+  if (!hasSession && !isPublic) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     return NextResponse.redirect(url);

@@ -16,6 +16,15 @@ function optionalRichText(formData: FormData, key: string) {
   return isEmptyHtml(value) ? null : value;
 }
 
+/** Scala delle mappe: quanto vale una casella (es. 1,5 m o 5 ft). */
+function scaleFrom(formData: FormData) {
+  const distance = Number(String(formData.get("grid_distance") ?? "").replace(",", "."));
+  const units = formData.get("grid_units") === "ft" ? "ft" : "m";
+  return Number.isFinite(distance) && distance > 0 && distance <= 10000
+    ? { grid_distance: distance, grid_units: units }
+    : { grid_units: units };
+}
+
 export async function createCampaign(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim();
   if (!name) throw new Error("Il nome della campagna è obbligatorio.");
@@ -60,6 +69,7 @@ export async function updateCampaign(campaignId: string, formData: FormData) {
       system: optionalString(formData, "system"),
       level_or_period: optionalString(formData, "level_or_period"),
       dm_notes: optionalRichText(formData, "dm_notes"),
+      ...scaleFrom(formData),
     })
     .eq("id", campaignId);
 

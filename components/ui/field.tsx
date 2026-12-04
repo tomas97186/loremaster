@@ -4,30 +4,27 @@ import type { ComponentProps, ReactNode } from "react";
 export function Label({ className, ...props }: ComponentProps<"label">) {
   return (
     <label
-      className={cn(
-        "block text-sm font-medium text-text mb-1.5",
-        className,
-      )}
+      className={cn("mb-1.5 block text-[13px] font-medium text-text", className)}
       {...props}
     />
   );
 }
 
 const controlClass =
-  "w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text placeholder:text-text-muted focus:outline-2 focus:outline-accent focus:outline-offset-1 disabled:opacity-50";
+  "w-full rounded-xl border border-border bg-surface px-3.5 py-2 text-sm text-text shadow-card transition-[border-color,box-shadow] placeholder:text-text-muted/70 hover:border-border-strong focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/15 disabled:opacity-50";
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
-  return <input className={cn(controlClass, className)} {...props} />;
+  return <input className={cn(controlClass, "min-h-10", className)} {...props} />;
 }
 
 export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
   return (
-    <textarea className={cn(controlClass, "min-h-24 resize-y", className)} {...props} />
+    <textarea className={cn(controlClass, "min-h-24 resize-y leading-relaxed", className)} {...props} />
   );
 }
 
 export function Select({ className, ...props }: ComponentProps<"select">) {
-  return <select className={cn(controlClass, className)} {...props} />;
+  return <select className={cn(controlClass, "min-h-10 cursor-pointer pr-8", className)} {...props} />;
 }
 
 export function Field({
@@ -47,7 +44,7 @@ export function Field({
     <div className={cn("mb-4", className)}>
       <Label htmlFor={htmlFor}>{label}</Label>
       {children}
-      {hint ? <p className="mt-1 text-xs text-text-muted">{hint}</p> : null}
+      {hint ? <p className="mt-1.5 text-xs text-text-muted">{hint}</p> : null}
     </div>
   );
 }

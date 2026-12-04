@@ -34,10 +34,19 @@ export function FlashToast() {
   return (
     <div
       role="status"
-      className="fixed bottom-4 right-4 z-50 flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-3 text-sm text-text shadow-lg"
+      key={flash}
+      className="fixed inset-x-4 bottom-4 z-50 flex animate-toast-in items-center gap-3 overflow-hidden rounded-2xl border border-border bg-surface/90 py-3 pl-3 pr-5 text-sm font-medium text-text shadow-pop backdrop-blur-md sm:inset-x-auto sm:right-6 sm:bottom-6"
     >
-      <CheckCircle2 size={16} className="text-success" />
+      <span className="inline-flex size-8 items-center justify-center rounded-xl bg-success/15 text-success">
+        <CheckCircle2 size={18} />
+      </span>
       {flash}
+      <span
+        aria-hidden
+        className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-success/60"
+        style={{ animation: "toast-progress 3.5s linear forwards" }}
+      />
+      <style>{`@keyframes toast-progress{from{transform:scaleX(1)}to{transform:scaleX(0)}}`}</style>
     </div>
   );
 }

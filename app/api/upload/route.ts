@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { getCurrentUser } from "@/lib/db/auth";
-import { MAX_UPLOAD_BYTES, MIME_TO_EXT, UPLOAD_DIR } from "@/lib/uploads";
+import { MAX_MAP_UPLOAD_BYTES, MAX_UPLOAD_BYTES, MIME_TO_EXT, UPLOAD_DIR } from "@/lib/uploads";
 
 export async function POST(request: Request) {
   if (!(await getCurrentUser())) {
@@ -19,8 +19,13 @@ export async function POST(request: Request) {
   if (!ext) {
     return Response.json({ error: "Formato non supportato (PNG, JPG, WEBP, GIF)." }, { status: 415 });
   }
-  if (file.size > MAX_UPLOAD_BYTES) {
-    return Response.json({ error: "Il file supera i 10 MB." }, { status: 413 });
+  const isMap = form.get("kind") === "map";
+  const maxBytes = isMap ? MAX_MAP_UPLOAD_BYTES : MAX_UPLOAD_BYTES;
+  if (file.size > maxBytes) {
+    return Response.json(
+      { error: `Il file supera i ${Math.round(maxBytes / 1024 / 1024)} MB.` },
+      { status: 413 },
+    );
   }
 
   const name = `${randomUUID()}.${ext}`;

@@ -2,7 +2,9 @@ import Link from "next/link";
 import { MapPin } from "lucide-react";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/db/client";
-import type { Npc, Quest, Item, Session, NpcNote } from "@/lib/db/types";
+import type { Campaign, Monster, Npc, Quest, Item, Session, NpcNote } from "@/lib/db/types";
+import { DEFAULT_SCALE, asUnit } from "@/lib/maps/scale";
+import { NpcStats } from "./npc-stats";
 import { ButtonLink } from "@/components/ui/button";
 import { Badge, Card, EmptyState } from "@/components/ui/card";
 import { RichTextView } from "@/components/rich-text/rich-text-view";
@@ -19,8 +21,15 @@ export default async function NpcViewPage({
   const { campaignId, npcId } = await params;
   const supabase = await createClient();
 
-  const [{ data: npc }, { data: questLinks }, { data: itemsOwned }, { data: npcLinks }, { data: notes }] =
-    await Promise.all([
+  const [
+    { data: npc },
+    { data: questLinks },
+    { data: itemsOwned },
+    { data: npcLinks },
+    { data: notes },
+    { data: monsters },
+    { data: campaign },
+  ] = await Promise.all([
       supabase.from("npcs").select("*").eq("id", npcId).single<Npc>(),
       supabase
         .from("quest_links")
@@ -45,6 +54,17 @@ export default async function NpcViewPage({
         .eq("npc_id", npcId)
         .order("created_at", { ascending: false })
         .returns<NpcNote[]>(),
+      supabase
+        .from("monsters")
+        .select("id, name, statblock")
+        .eq("campaign_id", campaignId)
+        .order("name")
+        .returns<Pick<Monster, "id" | "name" | "statblock">[]>(),
+      supabase
+        .from("campaigns")
+        .select("grid_distance, grid_units")
+        .eq("id", campaignId)
+        .maybeSingle<Pick<Campaign, "grid_distance" | "grid_units">>(),
     ]);
 
   if (!npc) notFound();
@@ -205,6 +225,16 @@ export default async function NpcViewPage({
               description="Fazione, oggetti, quest e sessioni collegate a questo NPC appariranno qui."
             />
           ) : null}
+
+          <NpcStats
+            campaignId={campaignId}
+            npcId={npcId}
+            npcName={npc.name}
+            initialMonsterId={npc.monster_id}
+            initialStatblock={npc.statblock}
+            monsters={monsters ?? []}
+            scale={campaign ? { distance: campaign.grid_distance, units: asUnit(campaign.grid_units) } : DEFAULT_SCALE}
+          />
 
           <NpcNotes campaignId={campaignId} npcId={npcId} notes={notes ?? []} />
         </div>

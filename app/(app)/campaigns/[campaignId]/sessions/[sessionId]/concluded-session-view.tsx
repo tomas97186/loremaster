@@ -1,34 +1,17 @@
-import Link from "next/link";
-import { CheckCircle2, Circle } from "lucide-react";
+import { Check, ChevronRight, Feather, ListChecks, ScrollText } from "lucide-react";
 import { ResocontoSection } from "./resoconto-section";
-import { Card, Badge } from "@/components/ui/card";
+import { LiveEncounters } from "./live-mode-panel";
+import { NotesPanel } from "./notes-panel";
+import { ScenePanel, type SceneEntity } from "./scene-panel";
+import { IconTile, Panel } from "@/components/ui/card";
 import { RichTextView } from "@/components/rich-text/rich-text-view";
-import { isEmptyHtml, mentionHref, ENTITY_TYPE_LABELS, type MentionableEntity } from "@/lib/richtext";
-import type { Encounter, SessionNote, SessionKeyPoint, SessionLinkEntityType } from "@/lib/db/types";
-
-function RichSection({ label, html, campaignId }: { label: string; html: string | null; campaignId: string }) {
-  if (isEmptyHtml(html)) return null;
-  return (
-    <div className="mt-3 border-t border-border pt-3">
-      <h3 className="mb-1 font-mono text-[11px] uppercase tracking-wide text-text-muted">{label}</h3>
-      <RichTextView html={html} campaignId={campaignId} />
-    </div>
-  );
-}
-
-const LINKED_TYPES_ORDER: SessionLinkEntityType[] = [
-  "npc",
-  "location",
-  "quest",
-  "character",
-  "faction",
-  "item",
-];
+import { isEmptyHtml, type MentionableEntity } from "@/lib/richtext";
+import { cn } from "@/lib/utils";
+import type { Encounter, SessionNote, SessionKeyPoint } from "@/lib/db/types";
 
 /**
- * Vista di sola lettura per una sessione conclusa (resoconto già scritto):
- * tutte le informazioni importanti raccolte in un'unica pagina, senza tab né
- * assistente AI. Solo il resoconto resta modificabile.
+ * Sessione conclusa (resoconto già scritto): la cronaca al centro, tutto il
+ * resto come materiale di consultazione a lato. Solo il resoconto resta modificabile.
  */
 export function ConcludedSessionView({
   campaignId,
@@ -36,7 +19,7 @@ export function ConcludedSessionView({
   prepNotes,
   encounters,
   keyPoints,
-  linkedByType,
+  scene,
   notes,
   summary,
   xpAwarded,
@@ -47,143 +30,74 @@ export function ConcludedSessionView({
   prepNotes: string | null;
   encounters: Encounter[];
   keyPoints: SessionKeyPoint[];
-  linkedByType: Record<SessionLinkEntityType, { id: string; name: string }[]>;
+  scene: SceneEntity[];
   notes: SessionNote[];
   summary: string | null;
   xpAwarded: number | null;
   mentionable: MentionableEntity[];
 }) {
-  const hasLinked = LINKED_TYPES_ORDER.some((type) => linkedByType[type].length > 0);
-
   return (
-    <div className="space-y-6">
-      {!isEmptyHtml(prepNotes) ? (
-        <Card>
-          <h2 className="mb-2 font-mono text-[11px] uppercase tracking-wide text-text-muted">
-            Note di preparazione
-          </h2>
-          <RichTextView html={prepNotes} campaignId={campaignId} />
-        </Card>
-      ) : null}
+    <div className="@container">
+      <div className="grid gap-6 @4xl:grid-cols-[minmax(0,1fr)_340px] @4xl:items-start">
+        <div className="min-w-0 space-y-6">
+          <ResocontoSection
+            campaignId={campaignId}
+            sessionId={sessionId}
+            summary={summary}
+            xpAwarded={xpAwarded}
+            mentionable={mentionable}
+          />
 
-      {keyPoints.length > 0 ? (
-        <Card>
-          <h2 className="mb-3 font-mono text-[11px] uppercase tracking-wide text-text-muted">
-            Punti chiave
-          </h2>
-          <ul className="space-y-2">
-            {keyPoints.map((point) => (
-              <li key={point.id} className="flex items-start gap-2">
-                {point.done ? (
-                  <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-success" />
-                ) : (
-                  <Circle size={16} className="mt-0.5 shrink-0 text-text-muted" />
-                )}
-                <p
-                  className={
-                    point.done ? "text-sm text-text-muted line-through" : "text-sm text-text"
-                  }
-                >
-                  {point.content}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      ) : null}
-
-      {encounters.length > 0 ? (
-        <Card>
-          <h2 className="mb-3 font-mono text-[11px] uppercase tracking-wide text-text-muted">
-            Combattimenti
-          </h2>
-          <div className="space-y-2">
-            {encounters.map((encounter, i) => (
-              <details key={encounter.id} className="rounded-lg border border-border">
-                <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 [&::-webkit-details-marker]:hidden">
-                  {encounter.completed ? (
-                    <CheckCircle2 size={16} className="shrink-0 text-success" />
-                  ) : (
-                    <Circle size={16} className="shrink-0 text-text-muted" />
-                  )}
-                  <span
-                    className={
-                      encounter.completed
-                        ? "text-sm text-text-muted line-through"
-                        : "text-sm font-medium text-text"
-                    }
-                  >
-                    {encounter.name || `Combattimento ${i + 1}`}
-                  </span>
-                  {encounter.xp ? (
-                    <Badge tone="gold" className="ml-auto">
-                      {encounter.xp} PE
-                    </Badge>
-                  ) : null}
-                </summary>
-                {!isEmptyHtml(encounter.enemies) || !isEmptyHtml(encounter.rewards) ? (
-                  <div className="space-y-2 border-t border-border p-3">
-                    <RichSection label="Nemici" html={encounter.enemies} campaignId={campaignId} />
-                    <RichSection label="Premi" html={encounter.rewards} campaignId={campaignId} />
-                  </div>
-                ) : null}
-              </details>
-            ))}
-          </div>
-        </Card>
-      ) : null}
-
-      {hasLinked ? (
-        <Card>
-          <h2 className="mb-3 font-mono text-[11px] uppercase tracking-wide text-text-muted">
-            Elementi collegati
-          </h2>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {LINKED_TYPES_ORDER.filter((type) => linkedByType[type].length > 0).map((type) => (
-              <div key={type}>
-                <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-text-muted">
-                  {ENTITY_TYPE_LABELS[type]}
-                </p>
-                <ul className="space-y-1">
-                  {linkedByType[type].map((item) => (
-                    <li key={item.id}>
-                      <Link
-                        href={mentionHref(campaignId, type, item.id)}
-                        className="block rounded-lg border border-border px-3 py-1.5 text-sm text-text hover:border-border-strong"
-                      >
-                        {item.name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+          {!isEmptyHtml(prepNotes) ? (
+            <details className="group rounded-2xl border border-border bg-surface shadow-card">
+              <summary className="flex cursor-pointer list-none items-center gap-3 px-5 py-3.5 [&::-webkit-details-marker]:hidden">
+                <IconTile icon={ScrollText} size="sm" />
+                <span className="flex-1 font-display text-[17px] font-semibold text-text">
+                  Note di preparazione
+                </span>
+                <ChevronRight size={16} className="text-text-muted transition-transform group-open:rotate-90" />
+              </summary>
+              <div className="border-t border-border/70 p-5">
+                <RichTextView html={prepNotes} campaignId={campaignId} />
               </div>
-            ))}
-          </div>
-        </Card>
-      ) : null}
+            </details>
+          ) : null}
 
-      {notes.length > 0 ? (
-        <Card>
-          <h2 className="mb-3 font-mono text-[11px] uppercase tracking-wide text-text-muted">
-            Note rapide
-          </h2>
-          <ul className="space-y-2">
-            {notes.map((note) => (
-              <li key={note.id} className="rounded-lg border border-border bg-surface-2 px-3 py-2">
-                <p className="text-sm text-text">{note.content}</p>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      ) : null}
+          {encounters.length > 0 ? (
+            <LiveEncounters campaignId={campaignId} sessionId={sessionId} encounters={encounters} readOnly />
+          ) : null}
+        </div>
 
-      <ResocontoSection
-        campaignId={campaignId}
-        sessionId={sessionId}
-        summary={summary}
-        xpAwarded={xpAwarded}
-        mentionable={mentionable}
-      />
+        <aside className="min-w-0 space-y-6">
+          {keyPoints.length > 0 ? (
+            <Panel icon={ListChecks} title="Momenti chiave">
+              <ol className="space-y-2">
+                {keyPoints.map((point, i) => (
+                  <li key={point.id} className="flex items-start gap-2.5">
+                    <span
+                      className={cn(
+                        "mt-px flex size-5 shrink-0 items-center justify-center rounded-full font-rune text-[10px] font-bold",
+                        point.done ? "bg-success text-white" : "bg-surface-2 text-text-muted ring-1 ring-inset ring-border",
+                      )}
+                    >
+                      {point.done ? <Check size={11} strokeWidth={3.5} /> : i + 1}
+                    </span>
+                    <p className={cn("text-sm", point.done ? "text-text" : "text-text-muted line-through")}>
+                      {point.content}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            </Panel>
+          ) : null}
+
+          {scene.length > 0 ? <ScenePanel campaignId={campaignId} entities={scene} /> : null}
+
+          <Panel icon={Feather} title="Diario del tavolo">
+            <NotesPanel campaignId={campaignId} sessionId={sessionId} notes={notes} readOnly />
+          </Panel>
+        </aside>
+      </div>
     </div>
   );
 }

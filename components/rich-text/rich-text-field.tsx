@@ -23,11 +23,26 @@ export const RichTextField = forwardRef<
     mentionable: MentionableEntity[];
     campaignId: string;
     hint?: string;
+    /** Etichetta solo per gli screen reader (quando il titolo è già nell'intestazione della scheda). */
+    hideLabel?: boolean;
+    /** Classe per l'altezza minima dell'area di scrittura (default min-h-24). */
+    minHeightClass?: string;
     /** Chiamata a ogni modifica del contenuto (anche programmatica via setContent), utile per il salvataggio automatico. */
     onChangeHtml?: (html: string) => void;
   }
 >(function RichTextField(
-  { label, id, name, defaultValue, mentionable, campaignId, hint, onChangeHtml },
+  {
+    label,
+    id,
+    name,
+    defaultValue,
+    mentionable,
+    campaignId,
+    hint,
+    hideLabel,
+    minHeightClass = "min-h-24",
+    onChangeHtml,
+  },
   ref,
 ) {
   const [html, setHtml] = useState(defaultValue ?? "");
@@ -47,7 +62,7 @@ export const RichTextField = forwardRef<
     editorProps: {
       attributes: {
         id,
-        class: cn(richTextContentClass, "min-h-24 px-3 py-2 focus:outline-none"),
+        class: cn(richTextContentClass, minHeightClass, "px-3 py-2 focus:outline-none"),
       },
     },
     onUpdate: ({ editor }) => updateHtml(editor.getHTML()),
@@ -66,8 +81,10 @@ export const RichTextField = forwardRef<
 
   return (
     <div className="mb-4">
-      <Label htmlFor={id}>{label}</Label>
-      <div className="overflow-hidden rounded-lg border border-border bg-surface focus-within:outline-2 focus-within:outline-accent focus-within:outline-offset-1">
+      <Label htmlFor={id} className={hideLabel ? "sr-only" : undefined}>
+        {label}
+      </Label>
+      <div className="overflow-hidden rounded-xl border border-border bg-surface transition-shadow focus-within:border-accent/50 focus-within:ring-4 focus-within:ring-accent/10">
         {editor ? <RichTextToolbar editor={editor} /> : null}
         <EditorContent editor={editor} />
       </div>

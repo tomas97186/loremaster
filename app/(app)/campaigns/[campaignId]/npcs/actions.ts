@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { isEmptyHtml } from "@/lib/richtext";
 import { withFlash } from "@/lib/utils";
+import { z } from "zod";
+import { StatblockSchema } from "@/lib/rules/dnd5e/statblock";
 
 function optionalString(formData: FormData, key: string) {
   const value = String(formData.get(key) ?? "").trim();
@@ -86,4 +88,42 @@ export async function deleteNpcNote(campaignId: string, npcId: string, noteId: s
   if (error) throw new Error(error.message);
 
   revalidatePath(`/campaigns/${campaignId}/npcs/${npcId}`);
+}
+
+// ---------------------------------------------------------------------------
+// Statistiche (blocco proprio o modello del bestiario)
+// ---------------------------------------------------------------------------
+
+const NpcStatsSchema = z
+  .object({
+    monster_id: z.uuid().nullable(),
+    statblock: StatblockSchema.nullable(),
+  })
+  .partial();
+
+/** Salvataggio automatico delle statistiche di un NPC. */
+export async function saveNpcStats(campaignId: string, npcId: string, input: z.input<typeof NpcStatsSchema>) {
+  z.uuid().parse(npcId);
+  const fields = NpcStatsSchema.parse(input);
+  const supabase = await createClient();
+  if (fields.monster_id) {
+    const { data } = await supabase
+      .from("monsters")
+      .select("id")
+      .eq("id", fields.monster_id)
+      .eq("campaign_id", campaignId)
+      .maybeSingle<{ id: string }>();
+    if (!data) throw new Error("Mostro non trovato.");
+  }
+  const patch: Record<string, unknown> = {};
+  if (fields.monster_id !== undefined) patch.monster_id = fields.monster_id;
+  if (fields.statblock !== undefined) patch.statblock = fields.statblock ? JSON.stringify(fields.statblock) : null;
+  const { data, error } = await supabase
+    .from("npcs")
+    .update(patch)
+    .eq("id", npcId)
+    .eq("campaign_id", campaignId)
+    .select("id");
+  if (error) throw new Error(error.message);
+  if (!data?.length) throw new Error("NPC non trovato.");
 }

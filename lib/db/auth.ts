@@ -14,8 +14,13 @@ const SESSION_DAYS = 30;
 
 export interface AuthUser {
   id: string;
+  /** Email o, per gli account giocatore senza email, il nome utente. */
   email: string;
+  username: string | null;
 }
+
+/** Nomi utente: 3-32 caratteri tra lettere, numeri, punto, trattino e underscore. */
+export const USERNAME_PATTERN = /^[a-zA-Z0-9._-]{3,32}$/;
 
 async function hashPassword(password: string): Promise<string> {
   const salt = randomBytes(16);
@@ -57,7 +62,7 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
   const token = cookieStore.get(SESSION_COOKIE)?.value;
   if (!token) return null;
   const { rows } = await getPool().query<AuthUser>(
-    `select u.id, u.email
+    `select u.id, coalesce(u.email, u.username) as email, u.username
        from auth_sessions s join users u on u.id = s.user_id
       where s.token_hash = $1 and s.expires_at > now()`,
     [hashToken(token)],
@@ -65,20 +70,42 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
   return rows[0] ?? null;
 }
 
+/** Accesso con email oppure nome utente. */
 export async function signInWithPassword(
-  email: string,
+  identifier: string,
   password: string,
-): Promise<{ error: string | null }> {
+): Promise<{ error: string | null; userId?: string }> {
   const { rows } = await getPool().query<{ id: string; password_hash: string }>(
-    "select id, password_hash from users where email = $1",
-    [email.toLowerCase()],
+    "select id, password_hash from users where email = lower($1) or lower(username) = lower($1) limit 1",
+    [identifier.trim()],
   );
   const user = rows[0];
   if (!user || !(await verifyPassword(password, user.password_hash))) {
-    return { error: "Email o password non corrette." };
+    return { error: "Credenziali non corrette." };
   }
   await startSession(user.id);
-  return { error: null };
+  return { error: null, userId: user.id };
+}
+
+/** Account giocatore: solo nome utente e password. */
+export async function signUpWithUsername(
+  username: string,
+  password: string,
+): Promise<{ error: string | null; userId?: string }> {
+  const name = username.trim();
+  if (!USERNAME_PATTERN.test(name)) {
+    return { error: "Nome utente non valido: 3-32 caratteri tra lettere, numeri, punto, trattino e underscore." };
+  }
+  if (password.length < 8) return { error: "La password deve avere almeno 8 caratteri." };
+  const existing = await getPool().query("select 1 from users where lower(username) = lower($1)", [name]);
+  if (existing.rowCount) return { error: "Nome utente già in uso." };
+
+  const { rows } = await getPool().query<{ id: string }>(
+    "insert into users (username, password_hash) values ($1, $2) returning id",
+    [name, await hashPassword(password)],
+  );
+  await startSession(rows[0].id);
+  return { error: null, userId: rows[0].id };
 }
 
 export async function signUpWithPassword(

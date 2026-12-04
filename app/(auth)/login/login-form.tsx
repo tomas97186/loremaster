@@ -1,9 +1,11 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import { signIn, signUp, type AuthState } from "../actions";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
+import { cn } from "@/lib/utils";
 
 const initialState: AuthState = { error: null };
 
@@ -13,35 +15,40 @@ export function LoginForm() {
   const [state, formAction, pending] = useActionState(action, initialState);
 
   return (
-    <div className="rounded-xl border border-border bg-surface p-6">
-      <div className="mb-5 flex rounded-lg border border-border p-1 text-sm">
-        <button
-          type="button"
-          onClick={() => setMode("signIn")}
-          className={`flex-1 rounded-md py-1.5 font-medium transition-colors ${
-            mode === "signIn" ? "bg-accent text-white" : "text-text-muted"
-          }`}
-        >
-          Accedi
-        </button>
-        <button
-          type="button"
-          onClick={() => setMode("signUp")}
-          className={`flex-1 rounded-md py-1.5 font-medium transition-colors ${
-            mode === "signUp" ? "bg-accent text-white" : "text-text-muted"
-          }`}
-        >
-          Crea account
-        </button>
+    <div>
+      <div className="relative mb-6 grid grid-cols-2 rounded-xl border border-border bg-surface-2/70 p-1 text-sm">
+        <span
+          aria-hidden
+          className={cn(
+            "absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-lg bg-surface shadow-card ring-1 ring-border transition-transform duration-300 ease-out",
+            mode === "signUp" && "translate-x-full",
+          )}
+        />
+        {(["signIn", "signUp"] as const).map((m) => (
+          <button
+            key={m}
+            type="button"
+            onClick={() => setMode(m)}
+            aria-pressed={mode === m}
+            className={cn(
+              "relative rounded-lg py-2 font-medium transition-colors",
+              mode === m ? "text-text" : "text-text-muted hover:text-text",
+            )}
+          >
+            {m === "signIn" ? "Accedi" : "Crea account"}
+          </button>
+        ))}
       </div>
 
       <form action={formAction}>
-        <Field label="Email" htmlFor="email">
+        <Field label={mode === "signIn" ? "Email o nome utente" : "Email"} htmlFor="email">
           <Input
             id="email"
             name="email"
-            type="email"
-            autoComplete="email"
+            type={mode === "signIn" ? "text" : "email"}
+            autoComplete={mode === "signIn" ? "username" : "email"}
+            autoCapitalize="none"
+            placeholder={mode === "signIn" ? "master@esempio.it o nome utente" : "master@esempio.it"}
             required
           />
         </Field>
@@ -61,15 +68,22 @@ export function LoginForm() {
         </Field>
 
         {state.error ? (
-          <p className="mb-4 text-sm text-danger">{state.error}</p>
+          <p className="mb-4 animate-fade-in rounded-xl border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">
+            {state.error}
+          </p>
         ) : null}
 
-        <Button type="submit" disabled={pending} className="w-full">
-          {pending
-            ? "Un attimo…"
-            : mode === "signIn"
-              ? "Accedi"
-              : "Crea account"}
+        <Button type="submit" disabled={pending} size="lg" className="mt-2 w-full">
+          {pending ? (
+            <>
+              <Loader2 className="animate-spin" /> Un attimo…
+            </>
+          ) : (
+            <>
+              {mode === "signIn" ? "Accedi" : "Crea account"}
+              <ArrowRight />
+            </>
+          )}
         </Button>
       </form>
     </div>

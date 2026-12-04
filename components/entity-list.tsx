@@ -1,7 +1,10 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import { Plus } from "lucide-react";
 import { Card, EmptyState } from "@/components/ui/card";
 import { ButtonLink } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page-header";
+import { sectionBySegment } from "@/lib/navigation";
 
 export function EntityListPage<T extends { id: string }>({
   title,
@@ -24,20 +27,37 @@ export function EntityListPage<T extends { id: string }>({
   renderCard: (item: T) => ReactNode;
   filters?: ReactNode;
 }) {
+  // La sezione (icona e descrizione) si ricava dal link "nuovo": /campaigns/:id/<sezione>/new
+  const section = sectionBySegment(newHref.split("/").at(-2));
+
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between gap-3">
-        <h1 className="font-display text-2xl font-semibold text-text">{title}</h1>
-        <ButtonLink href={newHref} size="sm">
-          {newLabel}
-        </ButtonLink>
-      </div>
-      {filters ? <div className="mb-4">{filters}</div> : null}
+      <PageHeader
+        icon={section?.icon}
+        eyebrow={`${items.length} ${items.length === 1 ? "elemento" : "elementi"}`}
+        title={title}
+        description={section?.description}
+        actions={
+          <ButtonLink href={newHref}>
+            <Plus />
+            {newLabel}
+          </ButtonLink>
+        }
+      />
+      {filters ? <div className="mb-5">{filters}</div> : null}
       {items.length > 0 ? (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {items.map((item) => (
-            <Link key={item.id} href={basePath(item)}>
-              <Card className="h-full transition-colors hover:border-border-strong">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+          {items.map((item, i) => (
+            <Link
+              key={item.id}
+              href={basePath(item)}
+              className="group stagger block animate-fade-up rounded-2xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/25"
+              style={{ "--i": i } as CSSProperties}
+            >
+              <Card
+                interactive
+                className="relative h-full overflow-hidden before:absolute before:inset-x-0 before:top-0 before:h-0.5 before:origin-left before:scale-x-0 before:bg-gradient-accent before:transition-transform before:duration-300 group-hover:before:scale-x-100"
+              >
                 {renderCard(item)}
               </Card>
             </Link>
@@ -45,10 +65,12 @@ export function EntityListPage<T extends { id: string }>({
         </div>
       ) : (
         <EmptyState
+          icon={section?.icon}
           title={emptyTitle}
           description={emptyDescription}
           action={
-            <ButtonLink href={newHref} size="sm">
+            <ButtonLink href={newHref}>
+              <Plus />
               {newLabel}
             </ButtonLink>
           }

@@ -106,7 +106,7 @@ export function AssistantPanel({
             ) : message.role === "user" ? (
               <div
                 key={i}
-                className="self-end whitespace-pre-wrap rounded-2xl rounded-br-sm bg-accent px-4 py-2 text-sm text-white"
+                className="self-end whitespace-pre-wrap rounded-2xl rounded-br-sm bg-accent px-4 py-2 text-sm text-on-accent"
               >
                 {message.text}
               </div>

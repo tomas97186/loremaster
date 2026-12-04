@@ -1,6 +1,7 @@
 "use server";
 
 import { signInWithPassword, signUpWithPassword, signOutCurrentUser } from "@/lib/db/auth";
+import { ownsAnyCampaign, playerCampaigns } from "@/lib/live/access";
 import { redirect } from "next/navigation";
 
 export type AuthState = { error: string | null };
@@ -13,12 +14,16 @@ export async function signIn(
   const password = String(formData.get("password") ?? "");
 
   if (!email || !password) {
-    return { error: "Inserisci email e password." };
+    return { error: "Inserisci email (o nome utente) e password." };
   }
 
-  const { error } = await signInWithPassword(email, password);
-  if (error) return { error };
+  const { error, userId } = await signInWithPassword(email, password);
+  if (error || !userId) return { error: error ?? "Accesso non riuscito." };
 
+  // Chi gioca soltanto (nessuna campagna propria) va direttamente al tavolo.
+  if (!(await ownsAnyCampaign(userId)) && (await playerCampaigns(userId)).length > 0) {
+    redirect("/play");
+  }
   redirect("/dashboard");
 }
 

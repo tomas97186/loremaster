@@ -1,72 +1,343 @@
 @import "tailwindcss";
 
+/*
+ * Design system Loremaster: "grimorio moderno".
+ * Pergamena calda di giorno, taverna a lume di candela di notte; cremisi e oro
+ * come colori d'accento. I nomi dei token sono quelli storici (bg, surface,
+ * accent, gold...) così tutte le pagine ereditano il tema senza modifiche.
+ * Il tema segue il sistema, ma può essere forzato con <html data-theme="light|dark">.
+ */
+
 :root {
-  --color-bg: #faf6ef;
-  --color-surface: #ffffff;
-  --color-surface-2: #f3ece0;
-  --color-border: #e5d9c7;
-  --color-border-strong: #d7c6ac;
-  --color-text: #241d17;
-  --color-text-muted: #6e6254;
-  --color-accent: #7c2d2d;
-  --color-accent-strong: #5c2020;
-  --color-accent-soft: #f4e1de;
-  --color-gold: #96721f;
-  --color-gold-soft: #f1e5c4;
-  --color-danger: #b3261e;
-  --color-success: #2f6f4e;
+  color-scheme: light;
+  --color-bg: #f4ede0;
+  --color-surface: #fffaf1;
+  --color-surface-2: #f1e8d7;
+  --color-surface-3: #e8dcc5;
+  --color-border: #e3d5bb;
+  --color-border-strong: #cdb894;
+  --color-text: #271c13;
+  --color-text-muted: #6f5f4c;
+  --color-accent: #a3242f;
+  --color-accent-strong: #7f1a24;
+  --color-accent-hover: #8f1f29;
+  --color-accent-soft: #f7e0db;
+  --color-accent-2: #c2611a;
+  --color-on-accent: #fff8ee;
+  --color-gold: #946711;
+  --color-gold-soft: #f4e4bf;
+  --color-danger: #c0261b;
+  --color-success: #2f7a4f;
+  --color-info: #2b6896;
+
+  --shadow-card: 0 1px 2px rgb(70 40 15 / 0.06), 0 1px 1px rgb(70 40 15 / 0.04);
+  --shadow-lift: 0 14px 34px -14px rgb(90 40 15 / 0.32), 0 2px 6px rgb(70 40 15 / 0.07);
+  --shadow-pop: 0 26px 60px -20px rgb(50 25 10 / 0.42), 0 4px 12px rgb(50 25 10 / 0.1);
+  --glow: rgb(194 97 26 / 0.1);
+  --glow-2: rgb(163 36 47 / 0.07);
+  --grain-opacity: 0.32;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg: #181310;
-    --color-surface: #211a15;
-    --color-surface-2: #2a2119;
-    --color-border: #3c3025;
-    --color-border-strong: #4c3c2c;
-    --color-text: #f1e8db;
-    --color-text-muted: #b7a894;
-    --color-accent: #e08b7d;
-    --color-accent-strong: #f0a496;
-    --color-accent-soft: #3a221f;
-    --color-gold: #d8b45a;
-    --color-gold-soft: #3a2f18;
-    --color-danger: #e5786f;
-    --color-success: #6fbf94;
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-bg: #110d0a;
+    --color-surface: #1a1410;
+    --color-surface-2: #231b15;
+    --color-surface-3: #2e241c;
+    --color-border: #322820;
+    --color-border-strong: #4a3b2d;
+    --color-text: #f2e8d8;
+    --color-text-muted: #b2a08a;
+    --color-accent: #d2453d;
+    --color-accent-strong: #f39a8e;
+    --color-accent-hover: #df5249;
+    --color-accent-soft: #391915;
+    --color-accent-2: #ec9a3a;
+    --color-on-accent: #fff8ee;
+    --color-gold: #e2b75e;
+    --color-gold-soft: #33260f;
+    --color-danger: #ff6f61;
+    --color-success: #5cc48c;
+    --color-info: #6aaee8;
+
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.45);
+    --shadow-lift: 0 18px 40px -16px rgb(0 0 0 / 0.85), 0 0 0 1px rgb(226 183 94 / 0.14);
+    --shadow-pop: 0 30px 80px -20px rgb(0 0 0 / 0.9);
+    --glow: rgb(236 154 58 / 0.09);
+    --glow-2: rgb(210 69 61 / 0.1);
+    --grain-opacity: 0.5;
   }
+}
+
+/* .theme-dark: sottoalbero sempre scuro (es. la scheda sul telefono, sopra la mappa). */
+:root[data-theme="dark"],
+.theme-dark {
+  color-scheme: dark;
+  --color-bg: #110d0a;
+  --color-surface: #1a1410;
+  --color-surface-2: #231b15;
+  --color-surface-3: #2e241c;
+  --color-border: #322820;
+  --color-border-strong: #4a3b2d;
+  --color-text: #f2e8d8;
+  --color-text-muted: #b2a08a;
+  --color-accent: #d2453d;
+  --color-accent-strong: #f39a8e;
+  --color-accent-hover: #df5249;
+  --color-accent-soft: #391915;
+  --color-accent-2: #ec9a3a;
+  --color-on-accent: #fff8ee;
+  --color-gold: #e2b75e;
+  --color-gold-soft: #33260f;
+  --color-danger: #ff6f61;
+  --color-success: #5cc48c;
+  --color-info: #6aaee8;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.45);
+  --shadow-lift: 0 18px 40px -16px rgb(0 0 0 / 0.85), 0 0 0 1px rgb(226 183 94 / 0.14);
+  --shadow-pop: 0 30px 80px -20px rgb(0 0 0 / 0.9);
+  --glow: rgb(236 154 58 / 0.09);
+  --glow-2: rgb(210 69 61 / 0.1);
+  --grain-opacity: 0.5;
 }
 
 @theme inline {
   --color-bg: var(--color-bg);
   --color-surface: var(--color-surface);
   --color-surface-2: var(--color-surface-2);
+  --color-surface-3: var(--color-surface-3);
   --color-border: var(--color-border);
   --color-border-strong: var(--color-border-strong);
   --color-text: var(--color-text);
   --color-text-muted: var(--color-text-muted);
   --color-accent: var(--color-accent);
   --color-accent-strong: var(--color-accent-strong);
+  --color-accent-hover: var(--color-accent-hover);
   --color-accent-soft: var(--color-accent-soft);
+  --color-accent-2: var(--color-accent-2);
+  --color-on-accent: var(--color-on-accent);
   --color-gold: var(--color-gold);
   --color-gold-soft: var(--color-gold-soft);
   --color-danger: var(--color-danger);
   --color-success: var(--color-success);
+  --color-info: var(--color-info);
+  --shadow-card: var(--shadow-card);
+  --shadow-lift: var(--shadow-lift);
+  --shadow-pop: var(--shadow-pop);
   --font-display: var(--font-fraunces);
-  --font-sans: var(--font-source-sans);
-  --font-mono: var(--font-plex-mono);
+  --font-rune: var(--font-cinzel);
+  --font-sans: var(--font-geist);
+  --font-mono: var(--font-geist-mono);
+}
+
+@theme {
+  --animate-fade-up: fade-up 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-fade-in: fade-in 0.25s ease-out both;
+  --animate-scale-in: scale-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-slide-in-left: slide-in-left 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-slide-in-right: slide-in-right 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-slide-in-up: slide-in-up 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-toast-in: toast-in 0.4s cubic-bezier(0.2, 0.9, 0.25, 1.2) both;
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+  --animate-ember: ember 2.4s ease-in-out infinite;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes scale-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes slide-in-left {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes slide-in-right {
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes slide-in-up {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes shimmer {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+  /* Bagliore pulsante, come una brace: usato per il timer in gioco. */
+  @keyframes ember {
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-accent) 45%, transparent);
+    }
+    50% {
+      box-shadow: 0 0 0 6px color-mix(in oklab, var(--color-accent) 0%, transparent);
+    }
+  }
+}
+
+/* Varianti per la sidebar comprimibile (attributo impostato su <html>). */
+@custom-variant sidebar-collapsed (:root[data-sidebar="collapsed"] &);
+
+/* Ritardo progressivo per animare le griglie a cascata: style={{ "--i": index }} */
+@utility stagger {
+  animation-delay: calc(min(var(--i, 0), 12) * 35ms);
+}
+
+@utility text-gradient {
+  background-image: linear-gradient(110deg, var(--color-accent) 0%, var(--color-accent-2) 55%, var(--color-gold) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility bg-gradient-accent {
+  background-image: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-2) 100%);
+}
+
+/* Etichetta incisa: piccole maiuscole in Cinzel, color oro. */
+@utility eyebrow {
+  font-family: var(--font-cinzel), var(--font-display), serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-gold);
+}
+
+/* Cornice dorata sottile, per gli elementi "da manuale" (copertine, intestazioni). */
+@utility frame-gold {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--color-gold) 50%, transparent),
+    var(--shadow-lift);
+  outline: 1px solid color-mix(in oklab, var(--color-gold) 30%, transparent);
+  outline-offset: -7px;
+}
+
+/* Capolettera miniato sul primo paragrafo, per le cronache delle sessioni. */
+@utility drop-cap {
+  & > p:first-child::first-letter {
+    float: left;
+    margin: 0.06em 0.12em 0 0;
+    font-family: var(--font-cinzel), var(--font-display), serif;
+    font-size: 3.3em;
+    font-weight: 700;
+    line-height: 0.82;
+    color: var(--color-accent);
+  }
+}
+
+@utility skeleton {
+  border-radius: 0.75rem;
+  background-image: linear-gradient(
+    90deg,
+    var(--color-surface-2) 0%,
+    var(--color-surface-3) 50%,
+    var(--color-surface-2) 100%
+  );
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}
+
+html {
+  scrollbar-gutter: stable;
 }
 
 body {
-  background: var(--color-bg);
+  background-color: var(--color-bg);
+  background-image:
+    radial-gradient(60rem 30rem at 85% -10%, var(--glow), transparent 70%),
+    radial-gradient(44rem 26rem at -5% 0%, var(--glow-2), transparent 70%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
   color: var(--color-text);
   font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
 }
 
-h1, h2, h3, h4 {
+/* Grana della carta, fissa dietro a tutto il contenuto. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .15 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+h1,
+h2,
+h3,
+h4 {
   font-family: var(--font-display), Georgia, serif;
+  font-optical-sizing: auto;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
 ::selection {
-  background: var(--color-accent-soft);
+  background: color-mix(in oklab, var(--color-accent) 25%, transparent);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

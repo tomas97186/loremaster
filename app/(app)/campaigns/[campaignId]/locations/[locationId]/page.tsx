@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/db/client";
-import type { Location, Npc, Quest, Item, Session } from "@/lib/db/types";
+import type { GameMap, Location, Npc, Quest, Item, Session } from "@/lib/db/types";
 import { ButtonLink } from "@/components/ui/button";
 import { Badge, Card, EmptyState } from "@/components/ui/card";
 import { RichTextView } from "@/components/rich-text/rich-text-view";
@@ -24,6 +24,7 @@ export default async function LocationViewPage({
     { data: questsHere },
     { data: itemsHere },
     { data: locationLinks },
+    { data: mapsHere },
   ] = await Promise.all([
     supabase.from("locations").select("*").eq("id", locationId).single<Location>(),
     supabase
@@ -56,6 +57,12 @@ export default async function LocationViewPage({
       .eq("campaign_id", campaignId)
       .eq("entity_type", "location")
       .eq("entity_id", locationId),
+    supabase
+      .from("maps")
+      .select("id, name")
+      .eq("location_id", locationId)
+      .order("name")
+      .returns<Pick<GameMap, "id" | "name">[]>(),
   ]);
 
   if (!location) notFound();
@@ -187,6 +194,21 @@ export default async function LocationViewPage({
           />
         </Card>
       </div>
+
+      <Card className="mt-4">
+        <RelatedSection
+          title="Mappe tattiche"
+          items={(mapsHere ?? []).map((m) => ({ id: m.id, name: m.name }))}
+          basePath={`/campaigns/${campaignId}/maps`}
+          emptyLabel="Nessuna mappa collegata."
+        />
+        <Link
+          href={`/campaigns/${campaignId}/maps/new?location=${locationId}`}
+          className="mt-2 inline-block text-sm text-accent hover:underline"
+        >
+          + Nuova mappa per questo luogo
+        </Link>
+      </Card>
 
       <Card className="mt-4">
         <RelatedSection

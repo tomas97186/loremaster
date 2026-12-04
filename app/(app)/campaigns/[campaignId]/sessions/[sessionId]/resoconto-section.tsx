@@ -1,13 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import { BookOpenText, Pencil } from "lucide-react";
 import { ResocontoForm } from "./resoconto-form";
 import { Button } from "@/components/ui/button";
-import { Badge, Card } from "@/components/ui/card";
+import { Panel } from "@/components/ui/card";
 import { RichTextView } from "@/components/rich-text/rich-text-view";
-import type { MentionableEntity } from "@/lib/richtext";
+import { stripHtml, type MentionableEntity } from "@/lib/richtext";
+import { cn } from "@/lib/utils";
 
-/** Resoconto in sola lettura per una sessione conclusa, con un pulsante per modificarlo. */
+/** Cronaca di una sessione conclusa, in sola lettura, con un pulsante per modificarla. */
 export function ResocontoSection({
   campaignId,
   sessionId,
@@ -22,20 +24,27 @@ export function ResocontoSection({
   mentionable: MentionableEntity[];
 }) {
   const [editing, setEditing] = useState(false);
+  // Il capolettera ha senso solo su un testo di qualche riga.
+  const longText = (stripHtml(summary)?.length ?? 0) > 240;
 
-  if (editing) {
-    return (
-      <Card>
-        <div className="mb-3 flex items-center justify-between gap-3">
-          <h2 className="font-display text-lg font-semibold text-text">Modifica resoconto</h2>
-          <button
-            type="button"
-            onClick={() => setEditing(false)}
-            className="text-xs text-text-muted hover:text-text"
-          >
+  return (
+    <Panel
+      icon={BookOpenText}
+      title={editing ? "Modifica resoconto" : "Cronaca della sessione"}
+      actions={
+        editing ? (
+          <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(false)}>
             Annulla
-          </button>
-        </div>
+          </Button>
+        ) : (
+          <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(true)}>
+            <Pencil />
+            Modifica
+          </Button>
+        )
+      }
+    >
+      {editing ? (
         <ResocontoForm
           campaignId={campaignId}
           sessionId={sessionId}
@@ -45,24 +54,13 @@ export function ResocontoSection({
           mentionable={mentionable}
           showGenerate={false}
         />
-      </Card>
-    );
-  }
-
-  return (
-    <Card>
-      <div className="flex items-start justify-between gap-3">
-        <h2 className="font-display text-lg font-semibold text-text">Resoconto</h2>
-        <Button type="button" size="sm" variant="secondary" onClick={() => setEditing(true)}>
-          Modifica resoconto
-        </Button>
-      </div>
-      <div className="mt-3">
-        {xpAwarded ? <Badge tone="gold">{xpAwarded} PE</Badge> : null}
-        <div className={xpAwarded ? "mt-2" : undefined}>
-          <RichTextView html={summary} campaignId={campaignId} />
-        </div>
-      </div>
-    </Card>
+      ) : (
+        <RichTextView
+          html={summary}
+          campaignId={campaignId}
+          className={cn("text-[15px] leading-relaxed [&_p]:mb-3", longText && "drop-cap")}
+        />
+      )}
+    </Panel>
   );
 }

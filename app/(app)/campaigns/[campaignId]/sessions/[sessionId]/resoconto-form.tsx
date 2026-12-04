@@ -46,21 +46,16 @@ export function ResocontoForm({
   return (
     <div>
       {showGenerate ? (
-        <div className="mb-3 flex items-center justify-between gap-2 rounded-lg border border-dashed border-border-strong bg-surface-2/50 p-3">
-          <p className="text-sm text-text">
-            Genera una bozza dal titolo, dalle note di preparazione, dai combattimenti e dalle
-            note rapide prese durante il gioco.
-          </p>
-          <Button
-            type="button"
-            size="sm"
-            variant="secondary"
-            onClick={handleGenerate}
-            disabled={pending}
-            className="shrink-0"
-          >
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gold/30 bg-gold-soft/40 p-4">
+          <div className="min-w-0 flex-1 basis-60">
+            <p className="eyebrow text-[10px]">Il cronista</p>
+            <p className="mt-0.5 text-sm text-text-muted">
+              Una bozza dal titolo, dalla preparazione, dai combattimenti e dal diario del tavolo.
+            </p>
+          </div>
+          <Button type="button" size="sm" onClick={handleGenerate} disabled={pending} className="shrink-0">
             <Sparkles size={14} />
-            {pending ? "Generazione…" : "Genera riepilogo"}
+            {pending ? "Scrittura in corso…" : "Genera bozza"}
           </Button>
         </div>
       ) : null}
@@ -75,6 +70,7 @@ export function ResocontoForm({
           defaultValue={summary}
           mentionable={mentionable}
           campaignId={campaignId}
+          minHeightClass="min-h-48"
           hint="Cosa è successo, come sono andate le cose, agganci per la prossima volta."
         />
         <Field
@@ -83,7 +79,7 @@ export function ResocontoForm({
           hint={
             autoXp > 0
               ? `Calcolati dai combattimenti segnati come fatti (${autoXp}). Modificali pure.`
-              : "Segna i combattimenti come fatti in Live Mode per un calcolo automatico, o inseriscili a mano."
+              : "Segna i combattimenti come fatti nella fase «Al tavolo» per un calcolo automatico, o inseriscili a mano."
           }
         >
           <Input
