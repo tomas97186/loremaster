@@ -41,7 +41,8 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# local uploads
-/data/
+# local uploads (data/srd invece va versionata: serve a runtime)
+/data/*
+!/data/srd/
 
 /.claude/

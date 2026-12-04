@@ -3,7 +3,8 @@ node_modules
 .git
 .env*
 !.env.example
-data
+data/*
+!data/srd
 *.pdf
 .claude
 npm-debug.log*
